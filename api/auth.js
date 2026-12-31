@@ -1,16 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
-import { makeSession, setAdminCookie, clearAdminCookie, validSession } from "./_lib/security.js";
+import { makeSession, setAdminCookie, clearAdminCookie, validSession, sameOrigin } from "./_lib/security.js";
 const attempts = new Map();
-function sameOrigin(req) {
- const origin = req.headers.origin;
- if (!origin) return true;
- const host = req.headers["x-forwarded-host"] || req.headers.host;
- return typeof host === "string" && new URL(origin).host === host;
-}
 export default async function handler(req,res) {
  res.setHeader("Cache-Control","no-store");
  if (req.method === "GET") return res.status(200).json({authenticated:validSession(req)});
- if (req.method === "DELETE") { clearAdminCookie(res); return res.status(200).json({ok:true}); }
+ if (req.method === "DELETE") { if (!sameOrigin(req)) return res.status(403).json({error:"طلب غير مسموح."}); clearAdminCookie(res); return res.status(200).json({ok:true}); }
  if (req.method !== "POST") { res.setHeader("Allow","GET, POST, DELETE"); return res.status(405).json({error:"الطريقة غير مدعومة."}); }
  if (!sameOrigin(req)) return res.status(403).json({error:"طلب غير مسموح."});
  const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
