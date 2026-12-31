@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { makeSession, setAdminCookie, clearAdminCookie, validSession, sameOrigin } from "./_lib/security.js";
+import { makeSession, setAdminCookie, clearAdminCookie, validSession, sameOrigin, getSecret } from "./_lib/security.js";
 const attempts = new Map();
 export default async function handler(req,res) {
  res.setHeader("Cache-Control","no-store");
@@ -7,11 +7,11 @@ export default async function handler(req,res) {
  if (req.method === "DELETE") { if (!sameOrigin(req)) return res.status(403).json({error:"طلب غير مسموح."}); clearAdminCookie(res); return res.status(200).json({ok:true}); }
  if (req.method !== "POST") { res.setHeader("Allow","GET, POST, DELETE"); return res.status(405).json({error:"الطريقة غير مدعومة."}); }
  if (!sameOrigin(req)) return res.status(403).json({error:"طلب غير مسموح."});
- const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+ const ip = String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
  const now = Date.now(), prior = attempts.get(ip) || {count:0,until:now+10*60*1000};
  if (prior.until < now) { prior.count=0; prior.until=now+10*60*1000; }
  if (prior.count >= 8) return res.status(429).json({error:"محاولات كثيرة. حاول بعد 10 دقائق."});
- const expected = process.env.EQAR_ADMIN_PASSWORD || "", supplied = String(req.body?.password || "");
+ const expected = getSecret("EQAR_ADMIN_PASSWORD"), supplied = String(req.body?.password || "");
  if (expected.length < 12 || supplied.length !== expected.length || !timingSafeEqual(Buffer.from(expected),Buffer.from(supplied))) {
   prior.count++; attempts.set(ip,prior); return res.status(401).json({error:"كلمة المرور غير صحيحة."});
  }
