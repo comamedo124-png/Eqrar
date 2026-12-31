@@ -39,7 +39,18 @@ export function validSession(req) {
  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
  try { return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")).exp > Date.now(); } catch { return false; }
 }
+export function sameOrigin(req) {
+ const origin = req.headers.origin;
+ if (!origin) return false;
+ const host = req.headers["x-forwarded-host"] || req.headers.host;
+ try { return typeof host === "string" && new URL(origin).host === host; }
+ catch { return false; }
+}
 export function requireAdmin(req, res) {
+ if (req.method !== "GET" && req.method !== "HEAD" && !sameOrigin(req)) {
+  res.status(403).json({error:"طلب غير مسموح."});
+  return false;
+ }
  if (validSession(req)) return true;
  res.status(401).json({error:"يلزم تسجيل دخول المسؤول."});
  return false;
