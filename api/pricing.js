@@ -20,7 +20,6 @@ export default async function handler(req,res) {
    const config=req.body?.pricing;
    if(!valid(config)) return res.status(400).json({error:"قيم الأسعار غير صحيحة."});
    const r=await db.query("UPDATE pricing_settings SET config=$1::jsonb,updated_at=now() WHERE id=true RETURNING config,updated_at",[JSON.stringify(config)]);
-   await db.query("INSERT INTO order_audit_log(order_id,actor,action,details) SELECT id,'admin','pricing_updated',$1::jsonb FROM service_orders ORDER BY created_at DESC LIMIT 0",[JSON.stringify({updated:true})]).catch(()=>{});
    return res.status(200).json({pricing:r.rows[0].config,updatedAt:r.rows[0].updated_at});
   }
   res.setHeader("Allow","GET, PUT"); return res.status(405).json({error:"الطريقة غير مدعومة."});
