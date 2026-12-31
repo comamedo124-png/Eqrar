@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خدمة الإقرار الضريبي العقاري | بوابة العملاء ولوحة المتابعة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-area { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-emerald-900 text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 font-extrabold flex items-center justify-center text-xl">
+          ض
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold">خدمة تقديم الإقرار الضريبي العقاري</h1>
+          <p class="text-xs text-emerald-200">الموعد النهائي للحوافز والخصومات: 31 مارس 2027</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2">
+        <button id="tab-client" onclick="switchTab('client')" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-400 text-emerald-950 transition">
+          نموذج العميل
+        </button>
+        <button id="tab-dashboard" onclick="switchTab('dashboard')" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-800 hover:bg-emerald-700 text-white transition flex items-center gap-2">
+          لوحة المتابعة
+          <span id="orders-badge" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- ================= CLIENT VIEW ================= -->
+    <section id="view-client" class="space-y-6">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 flex items-start gap-3">
+        <span class="text-xl">⚠️</span>
+        <div>
+          <p class="font-bold">تنويه هام:</p>
+          <p>التقديم الرسمي للإقرار الضريبي العقاري مجاني بالكامل عبر موقع مصلحة الضرائب العقارية (rta.gov.eg). هذه الصفحة مخصصة لخدمة <strong>المراجعة والإعداد والمساعدة في الرفع الإلكتروني</strong> نيابةً عنك وبخصوصية تامة.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+        <div class="mb-6 border-b border-slate-100 pb-4">
+          <h2 class="text-2xl font-bold text-emerald-950">تقديم طلب خدمة إقرار عقاري</h2>
+          <p class="text-sm text-slate-500 mt-1">أدخل بياناتك بدقة وسنتواصل معك فوراً لتأكيد المستندات ورمز التحقق (OTP) وإتمام الإقرار.</p>
+        </div>
+
+        <form id="request-form" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-bold mb-1.5">الاسم رباعياً (كما في البطاقة) *</label>
+              <input type="text" id="fullName" required placeholder="مثال: محمد أحمد علي حسن" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">الرقم القومي (14 رقماً) *</label>
+              <input type="text" id="nationalId" maxlength="14" pattern="\d{14}" required placeholder="29001011234567" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <p class="text-xs text-slate-400 mt-1">يجب أن يتكون من 14 رقماً باللغة الإنجليزية.</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">رقم الهاتف المسجل باسمك (واتساب / OTP) *</label>
+              <input type="tel" id="phone" maxlength="11" pattern="01[0125]\d{8}" required placeholder="01012345678" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">نوع الخدمة المطلوبة *</label>
+              <select id="serviceType" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white">
+                <option value="تقديم إقرار + طلب إعفاء سكن رئيسي">تقديم إقرار + طلب إعفاء سكن رئيسي</option>
+                <option value="تقديم إقرار وحدة سكنية إضافية">تقديم إقرار وحدة سكنية إضافية</option>
+                <option value="تقديم إقرار وحدة غير سكنية (تجاري/إداري/مهني)">تقديم إقرار وحدة غير سكنية (تجاري/إداري/مهني)</option>
+                <option value="تقديم إقرار موحد لعدة وحدات">تقديم إقرار موحد لعدة وحدات</option>
+                <option value="تصالح أو تسوية متأخرات">تصالح أو تسوية متأخرات</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">المحافظة *</label>
+              <select id="governorate" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white">
+                <option value="">اختر المحافظة</option>
+                <option>كفر الشيخ</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option>
+                <option>الدقهلية</option><option>الشرقية</option><option>الغربية</option><option>المنوفية</option>
+                <option>البحيرة</option><option>القليوبية</option><option>دمياط</option><option>بورسعيد</option>
+                <option>الإسماعيلية</option><option>السويس</option><option>الفيوم</option><option>بني سويف</option>
+                <option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option>
+                <option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>مطروح</option>
+                <option>الوادي الجديد</option><option>شمال سيناء</option><option>جنوب سيناء</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">المدينة / المركز والحي *</label>
+              <input type="text" id="city" required placeholder="مثال: سيدي سالم" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-bold mb-1.5">العنوان التفصيلي للوحدة *</label>
+              <input type="text" id="address" required placeholder="الشارع، رقم العقار، الدور، رقم الشقة" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">مساحة الوحدة التقريبية (م²)</label>
+              <input type="number" id="area" placeholder="مثال: 120" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">رقم الحصر الضريبي (إن وجد)</label>
+              <input type="text" id="taxNumber" placeholder="اختياري" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-bold mb-1.5">ملاحظات إضافية</label>
+              <textarea id="notes" rows="2" placeholder="أي تفاصيل أخرى (مثل عدد الوحدات أو وجود إيصال مرافق حديث)" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+            <p class="text-xs text-slate-500">يتم حفظ الطلب محلياً في هذه النسخة، ويمكنك إرساله مباشرة عبر واتساب مع صور المستندات.</p>
+            <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-8 py-3 rounded-xl shadow transition">
+              تسجيل الطلب وإصدار الإيصال
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 no-print">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold">إجمالي الطلبات</p>
+          <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
+          <p class="text-xs text-amber-700 font-semibold">في انتظار OTP / مستندات</p>
+          <p id="kpi-otp" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm">
+          <p class="text-xs text-blue-700 font-semibold">قيد التنفيذ</p>
+          <p id="kpi-progress" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+          <p class="text-xs text-emerald-700 font-semibold">مكتملة</p>
+          <p id="kpi-done" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <input type="text" id="searchInput" oninput="renderOrders()" placeholder="بحث بالاسم أو الهاتف أو الرقم القومي..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <select id="statusFilter" onchange="renderOrders()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="all">كل الحالات</option>
+            <option value="new">جديد</option>
+            <option value="waiting_otp">في انتظار OTP</option>
+            <option value="in_progress">قيد التنفيذ</option>
+            <option value="completed">مكتمل</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="addSampleData()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">+ بيانات تجريبية</button>
+          <button onclick="exportCSV()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">تصدير CSV</button>
+        </div>
+      </div>
+
+      <!-- Orders List -->
+      <div id="orders-container" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 print-area">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-emerald-950" id="modal-title">إيصال استلام الطلب</h3>
+          <p class="text-xs text-slate-500" id="modal-ref"></p>
+        </div>
+        <button onclick="closeModal()" class="no-print text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="modal-body" class="text-sm space-y-2 text-slate-700"></div>
+      <div class="flex flex-wrap gap-2 pt-3 border-t no-print">
+        <a id="modal-wa-btn" href="#" target="_blank" class="flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">
+          إرسال عبر واتساب
+        </a>
+        <button onclick="copyReceiptText()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-sm transition">نسخ</button>
+        <button onclick="window.print()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">طباعة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rta_service_orders_v1';
+    const SERVICE_WA_PHONE = '201000000000'; // غيّر الرقم لرقم الواتساب الخاص بك (بكود الدولة بدون +)
+
+    const WORKFLOW_STEPS = [
+      'مراجعة البطاقة والمستندات والتأكد من الهاتف',
+      'إنشاء حساب العميل على rta.gov.eg وتفعيل OTP',
+      'تعبئة الإقرار الموحد ورفع المرفقات',
+      'إرسال الإقرار واستلام الرقم المرجعي الرسمي',
+      'تسليم الإيصال وحذف بيانات العميل من الجهاز'
+    ];
+
+    const STATUS_MAP = {
+      new: { label: 'جديد', cls: 'bg-slate-100 text-slate-700' },
+      waiting_otp: { label: 'في انتظار OTP', cls: 'bg-amber-100 text-amber-800' },
+      in_progress: { label: 'قيد التنفيذ', cls: 'bg-blue-100 text-blue-800' },
+      completed: { label: 'مكتمل', cls: 'bg-emerald-100 text-emerald-800' }
+    };
+
+    let currentReceiptText = '';
+
+    function getOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      document.getElementById('orders-badge').textContent = orders.length;
+    }
+
+    function switchTab(tab) {
+      const isClient = tab === 'client';
+      document.getElementById('view-client').classList.toggle('hidden', !isClient);
+      document.getElementById('view-dashboard').classList.toggle('hidden', isClient);
+      document.getElementById('tab-client').className = isClient
+        ? 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-400 text-emerald-950 transition'
+        : 'px-4 py-2 rounded-lg text-sm font-bold bg-emerald-800 hover:bg-emerald-700 text-white transition';
+      document.getElementById('tab-dashboard').className = !isClient
+        ? 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-400 text-emerald-950 transition flex items-center gap-2'
+        : 'px-4 py-2 rounded-lg text-sm font-bold bg-emerald-800 hover:bg-emerald-700 text-white transition flex items-center gap-2';
+      if (!isClient) renderOrders();
+    }
+
+    document.getElementById('request-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const order = {
+        id: 'RTA-' + Date.now().toString().slice(-6),
+        createdAt: new Date().toLocaleString('ar-EG'),
+        fullName: document.getElementById('fullName').value.trim(),
+        nationalId: document.getElementById('nationalId').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        serviceType: document.getElementById('serviceType').value,
+        governorate: document.getElementById('governorate').value,
+        city: document.getElementById('city').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        area: document.getElementById('area').value.trim() || 'غير محدد',
+        taxNumber: document.getElementById('taxNumber').value.trim() || 'لا يوجد',
+        notes: document.getElementById('notes').value.trim() || 'لا توجد',
+        status: 'new',
+        steps: [false, false, false, false, false],
+        officialRef: '',
+        tempPassword: ''
+      };
+
+      const orders = getOrders();
+      orders.unshift(order);
+      saveOrders(orders);
+      this.reset();
+      showReceiptModal(order, 'استلام');
+    });
+
+    function showReceiptModal(order, mode) {
+      const isFinal = mode === 'تسليم';
+      document.getElementById('modal-title').textContent = isFinal ? 'إيصال تسليم الإقرار النهائي' : 'إيصال استلام الطلب';
+      document.getElementById('modal-ref').textContent = `رقم الطلب: ${order.id} | التاريخ: ${order.createdAt}`;
+
+      const bodyHtml = `
+        <p><strong>الاسم:</strong> ${order.fullName}</p>
+        <p><strong>الرقم القومي:</strong> ${order.nationalId}</p>
+        <p><strong>الهاتف:</strong> ${order.phone}</p>
+        <p><strong>الخدمة:</strong> ${order.serviceType}</p>
+        <p><strong>العنوان:</strong> ${order.governorate} - ${order.city} - ${order.address}</p>
+        <p><strong>المساحة:</strong> ${order.area} م² | <strong>رقم الحصر:</strong> ${order.taxNumber}</p>
+        ${isFinal && order.officialRef ? `<p class="text-emerald-800 font-bold bg-emerald-50 p-2 rounded-lg">الرقم المرجعي الرسمي للإقرار: ${order.officialRef}</p>` : ''}
+        ${isFinal && order.tempPassword ? `<p class="text-slate-700 bg-slate-50 p-2 rounded-lg"><strong>كلمة المرور المؤقتة للحساب:</strong> ${order.tempPassword}</p>` : ''}
+      `;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+
+      currentReceiptText = isFinal
+        ? `تم الانتهاء من تقديم إقرارك الضريبي العقاري بنجاح ✅\nرقم الطلب: ${order.id}\nالاسم: ${order.fullName}\nالرقم المرجعي الرسمي: ${order.officialRef || 'مرفق بالإيصال'}\n${order.tempPassword ? 'كلمة المرور المؤقتة لحسابك: ' + order.tempPassword + '\n' : ''}ننصحك بتغيير كلمة المرور بعد الدخول. تم حذف صور مستنداتك من جهازنا حفاظاً على خصوصيتك.`
+        : `طلب جديد لخدمة الإقرار الضريبي العقاري:\nرقم الطلب: ${order.id}\nالاسم: ${order.fullName}\nالرقم القومي: ${order.nationalId}\nالهاتف: ${order.phone}\nالخدمة: ${order.serviceType}\nالعنوان: ${order.governorate} - ${order.city} - ${order.address}\n(يرجى إرسال صور البطاقة وعقد الملكية وإيصال المرافق هنا)`;
+
+      const targetPhone = isFinal ? '2' + order.phone : SERVICE_WA_PHONE;
+      document.getElementById('modal-wa-btn').href = `https://wa.me/${targetPhone}?text=${encodeURIComponent(currentReceiptText)}`;
+
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyReceiptText() {
+      navigator.clipboard.writeText(currentReceiptText);
+      alert('تم نسخ نص الإيصال بنجاح');
+    }
+
+    function updateOrderField(id, field, value) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx][field] = value;
+        saveOrders(orders);
+        renderOrders();
+      }
+    }
+
+    function toggleStep(id, stepIdx) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx].steps[stepIdx] = !orders[idx].steps[stepIdx];
+        const doneCount = orders[idx].steps.filter(Boolean).length;
+        if (doneCount === 5) orders[idx].status = 'completed';
+        else if (doneCount > 0 && orders[idx].status === 'new') orders[idx].status = 'in_progress';
+        saveOrders(orders);
+        renderOrders();
+      }
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الطلب وبياناته نهائياً؟')) return;
+      saveOrders(getOrders().filter(o => o.id !== id));
+      renderOrders();
+    }
+
+    function sendWA(phone, text) {
+      window.open(`https://wa.me/2${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function renderOrders() {
+      const allOrders = getOrders();
+      document.getElementById('kpi-total').textContent = allOrders.length;
+      document.getElementById('kpi-otp').textContent = allOrders.filter(o => o.status === 'waiting_otp').length;
+      document.getElementById('kpi-progress').textContent = allOrders.filter(o => o.status === 'in_progress').length;
+      document.getElementById('kpi-done').textContent = allOrders.filter(o => o.status === 'completed').length;
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sf = document.getElementById('statusFilter').value;
+
+      const filtered = allOrders.filter(o => {
+        const matchQ = !q || o.fullName.toLowerCase().includes(q) || o.phone.includes(q) || o.nationalId.includes(q) || o.id.toLowerCase().includes(q);
+        const matchS = sf === 'all' || o.status === sf;
+        return matchQ && matchS;
+      });
+
+      const container = document.getElementById('orders-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-400">لا توجد طلبات مطابقة حالياً. يمكنك إضافة طلب من نموذج العميل أو الضغط على "+ بيانات تجريبية".</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => {
+        const doneCount = (o.steps || []).filter(Boolean).length;
+        const pct = Math.round((doneCount / 5) * 100);
+        const st = STATUS_MAP[o.status] || STATUS_MAP.new;
+
+        return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-lg font-bold text-slate-900">${o.fullName}</h3>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${st.cls}">${st.label}</span>
+                <span class="text-xs text-slate-400 font-mono">${o.id}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${o.serviceType} | ${o.governorate} - ${o.city} | الهاتف: <strong dir="ltr">${o.phone}</strong> | القومي: <strong dir="ltr">${o.nationalId}</strong></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select onchange="updateOrderField('${o.id}', 'status', this.value)" class="text-xs rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-bold">
+                <option value="new" ${o.status === 'new' ? 'selected' : ''}>جديد</option>
+                <option value="waiting_otp" ${o.status === 'waiting_otp' ? 'selected' : ''}>في انتظار OTP</option>
+                <option value="in_progress" ${o.status === 'in_progress' ? 'selected' : ''}>قيد التنفيذ</option>
+                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>مكتمل</option>
+              </select>
+              <button onclick="deleteOrder('${o.id}')" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-200 font-bold">حذف</button>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>تقدم تنفيذ الخطوات الخمس</span>
+              <span class="text-emerald-700">${doneCount}/5 (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div class="bg-emerald-600 h-2 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- Checklist -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${WORKFLOW_STEPS.map((step, i) => `
+              <label class="flex items-center gap-2 text-xs p-2 rounded-xl border ${o.steps && o.steps[i] ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'} cursor-pointer">
+                <input type="checkbox" ${o.steps && o.steps[i] ? 'checked' : ''} onchange="toggleStep('${o.id}', ${i})" class="accent-emerald-700 w-4 h-4" />
+                <span>${i + 1}. ${step}</span>
+              </label>
+            `).join('')}
+          </div>
+
+          <!-- Official Ref & Temp Password -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            <input type="text" value="${o.officialRef || ''}" onchange="updateOrderField('${o.id}', 'officialRef', this.value)" placeholder="الرقم المرجعي الرسمي للإقرار (بعد الإرسال)" class="text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <input type="text" value="${o.tempPassword || ''}" onchange="updateOrderField('${o.id}', 'tempPassword', this.value)" placeholder="كلمة المرور المؤقتة للحساب (لتسليمها للعميل)" class="text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <!-- WhatsApp Templates & Receipt Buttons -->
+          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+            <button onclick="sendWA('${o.phone}', 'أهلاً أستاذ ${o.fullName}، تم استلام طلبك رقم ${o.id} لتقديم الإقرار الضريبي العقاري. برجاء إرسال صور البطاقة ومستند الملكية وإيصال المرافق هنا لنبدأ فوراً.')" class="text-xs font-bold bg-green-50 hover:bg-green-100 text-green-800 border border-green-200 px-3 py-1.5 rounded-lg">
+              واتساب: ترحيب ومستندات
+            </button>
+            <button onclick="sendWA('${o.phone}', 'أستاذ ${o.fullName}، جاري الآن تسجيل حسابك على منصة الضرائب العقارية. برجاء إرسال رمز التحقق (OTP) الذي سيصلك في رسالة نصية خلال دقائق.')" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg">
+              واتساب: طلب OTP
+            </button>
+            <button onclick='showReceiptModal(${JSON.stringify(o)}, "تسليم")' class="text-xs font-bold bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded-lg">
+              إيصال التسليم النهائي
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function addSampleData() {
+      const sample = {
+        id: 'RTA-102938',
+        createdAt: new Date().toLocaleString('ar-EG'),
+        fullName: 'محمود إبراهيم السيد',
+        nationalId: '28805121501234',
+        phone: '01098765432',
+        serviceType: 'تقديم إقرار + طلب إعفاء سكن رئيسي',
+        governorate: 'كفر الشيخ',
+        city: 'سيدي سالم',
+        address: 'شارع الجمهورية، عقار 14، الدور الثالث، شقة 6',
+        area: '130',
+        taxNumber: '458921',
+        notes: 'يتوفر إيصال كهرباء حديث',
+        status: 'waiting_otp',
+        steps: [true, false, false, false, false],
+        officialRef: '',
+        tempPassword: ''
+      };
+      const orders = getOrders();
+      orders.unshift(sample);
+      saveOrders(orders);
+      renderOrders();
+    }
+
+    function exportCSV() {
+      const orders = getOrders();
+      if (!orders.length) return alert('لا توجد طلبات لتصديرها.');
+      const headers = ['رقم الطلب', 'التاريخ', 'الاسم', 'الرقم القومي', 'الهاتف', 'الخدمة', 'المحافظة', 'المدينة', 'الحالة', 'الرقم المرجعي الرسمي'];
+      const rows = orders.map(o => [o.id, o.createdAt, o.fullName, `'${o.nationalId}`, `'${o.phone}`, o.serviceType, o.governorate, o.city, (STATUS_MAP[o.status] || {}).label || o.status, o.officialRef || '']);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rta-orders.csv';
+      a.click();
+    }
+
+    // Init
+    saveOrders(getOrders());
+  </script>
+</body>
+</html>
